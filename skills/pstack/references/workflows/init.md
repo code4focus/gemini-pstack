@@ -6,7 +6,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 
 - **Mode A (`Repo Onboarding`)**: onboard an existing `<owner>/<repo>` into persistent memory and align `AGENTS.md`.
 - **Mode B (`Greenfield Bootstrap`)**: create a `0 -> 1` repository with a verified test/validator scaffold before feature code.
-- **Mode C (`Environment Doctor`)**: check repository connectors, LocalMCP, and applicable optional integrations when invoked with no target repository (`pstack init` or `pstack doctor`).
+- **Mode C (`Environment Doctor`)**: check repository connectors and LocalMCP when invoked with no target repository (`pstack init` or `pstack doctor`).
 
 ## Mode A: Repo Onboarding (`init <owner>/<repo>`)
 
@@ -35,10 +35,6 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 
 1. **Repository connector (Recommended)**. Follow `references/gemini-tools.md` Section 1. Check the selected account or repository with a read-only operation (such as GitHub `get_me`). Report what was verified. If unavailable, show the actual mention when known or suggest selecting the connector in Gemini. A successful read proves no write permissions.
 2. **LocalMCP workspace connector (Recommended)**. Check active and deferred tools for [LocalMCP](https://github.com/ssesweb/local-mcp) (`computer_status` / `localmcp_info`, `references/gemini-tools.md` Section 2). When available in the turn, call read-only `computer_status` with no arguments and report reachability, `allowedRoots`, `capabilities.shell` (`run_command` argv execution) vs `capabilities.unsafeShell` (`run_shell` shell strings), and local agent orchestration support. Skip file edits and command execution during `doctor`, and never count discovery alone as L1 proof. When absent in the turn, report `unverified (not connected in this turn; install or connect https://github.com/ssesweb/local-mcp)`.
-3. **GitHub-to-Gmail notification seam (Optional)**: skip for other hosts. For GitHub, expand `gmail:search_threads` via `retriever:expand_tools` when deferred; if Gmail tools are absent from the environment, report the seam as `unverified (Gmail tools inactive)`. Otherwise run a read-only `gmail:search_threads(query="from:notifications@github.com", pageSize=5)` check: if matching threads exist, report the seam as `connected`; if zero threads appear, report the seam as `unconnected (0 GitHub notification threads found)` and list the optional 3-point GitHub notification setup if the user wants GitHub email notifications in Gmail:
-   - Point GitHub `Settings -> Notifications` default email (and any custom organization routing email) to the connected Gmail address.
-   - Enable **Email** under **Participating** and **Watching**.
-   - Keep **Include your own updates** disabled to avoid self-notification noise.
 
 ## Reply Contract
 

@@ -6,13 +6,13 @@ Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plu
 
 ## Quick Install (Copy & Paste One Line to Gemini App)
 
-Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 39-file `pstack` skill, run a 5-point environment self-check, and walk you through setting up any missing recommended or optional integration:
+Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 39-file `pstack` skill, run a 4-point environment self-check, and walk you through setting up any missing recommended integration:
 
 ```text
-Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and follow it to install or update the pstack skill for me, run the environment self-check, and walk me through setting up anything missing.
+Read https://raw.githubusercontent.com/code4focus/gemini-pstack/main/INSTALL.md and follow it to install or update the pstack skill for me, run the environment self-check, and walk me through setting up anything missing.
 ```
 
-### Prerequisites & Optional Integrations
+### Prerequisites & Recommended Integrations
 
 `pstack` works out of the box once installed in Gemini App; pairing a repository connector or [LocalMCP](https://github.com/ssesweb/local-mcp) unlocks remote repository operations, direct local workspace implementation and L1 verification, and unattended PR follow-up:
 
@@ -21,7 +21,6 @@ Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during upgrades |
 | **Repository connector** | **Recommended** | Gemini selects a connector for the target repository. GitHub MCP Server supports branches, PRs, CI and reviews. Other connectors depend on the tools they expose |
 | **[LocalMCP](https://github.com/ssesweb/local-mcp)** | **Recommended** | Connects a local or dev-host workspace for fast file search, direct file edits and patching, diagnostics, local tests/builds/Git (L1), port/UI preview, and local coding-agent orchestration |
-| **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (not required for interactive tasks or time-based patrol) |
 
 ## Everyday Usage (Zero Subcommands Needed)
 
@@ -40,7 +39,7 @@ Only persistent setup commands and instant conversational shortcuts need explici
 | Scenario | Command | Why Know It |
 | :--- | :--- | :--- |
 | **Repo Onboarding** | `@pstack init [<owner>/<repo>]` | Onboard a repo (`AGENTS.md` + memory card) or bootstrap a `0 -> 1` scaffold |
-| **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or check the repository connector, LocalMCP, and applicable notifications |
+| **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or check the repository connector and LocalMCP |
 | **Perpetual Review** | `@pstack review-loop` | Configure (guided PR/Issue/repo/author onboarding), run, inspect, or stop a unified PR & Issue review engine (bidirectional wakeups + compact Markdown table reports) |
 | **Unattended Queue** | `@pstack queue` | Keep up to 3 independent assigned items active by default. Service other work while CI or review runs. Ready and merge permissions are separate. |
 | **Single Deep Review** | `@pstack review` | Run a one-shot maintainer direction check + 3-lens adversarial review on a PR, Issue, branch, or design |

@@ -36,6 +36,8 @@ HEADING_H3_RE = re.compile(r"^###\s+(.+?)\s*$")
 
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "allowed-tools"}
 NOTICE_ALLOWED_DESLOP_URL = "https://github.com/cursor/plugins/tree/main/cursor-team-kit/skills/deslop"
+GEMINI_TOOLS_GMAIL_TAINT_MARKER = "Gmail-to-network taint"
+GMAIL_RE = re.compile(r"\bgmail\b", re.I)
 
 FORBIDDEN_DANGLING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("~/.cursor path", re.compile(r"~/\.cursor")),
@@ -50,17 +52,23 @@ FORBIDDEN_DANGLING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("origin pr CLI", re.compile(r"\borigin pr\b")),
     ("Claude model slug", re.compile(r"\bclaude-(?:opus|fable)-")),
     ("pstack-models sheet", re.compile(r"\bpstack-models\b")),
+    ("gmail tool", re.compile(r"\bgmail:[a-z0-9_]+\b", re.I)),
+    (
+        "email-based schedule",
+        re.compile(r"\b(?:schedules:)?(?:create|update)_email_based\b|\bemail[-_]based\b|\bemail_query_filter\b", re.I),
+    ),
+    ("GitHub notification email filter", re.compile(r"notifications@github\.com", re.I)),
 )
 
 # Check distributable instructions, including examples and fenced templates.
 # The update workflow needs the upstream slug for source resolution.
-PROJECT_SOURCE = "klarkxy/gemini-pstack"
+PROJECT_SOURCE = "code4focus/gemini-pstack"
 NONPORTABLE_EXAMPLES = (
     ("fixed repository connector", re.compile(
         r"(?:@|\[)GitHub MCP Server\b|^\s*@[\w.-]+(?: [\w.-]+)* +@pstack\b", re.I
     )),
     ("project-specific reviewer", re.compile(r"\b(?:margo|ds[-_ ]?bot)\b", re.I)),
-    ("maintainer account", re.compile(r"\bklarkxy\b", re.I)),
+    ("maintainer account", re.compile(r"\b(?:klarkxy|code4focus)\b", re.I)),
     ("personal delegation shortcut", re.compile(r"交给你了|盯到底|全程跟进|过审自动合入")),
     ("concrete GitHub ticket", re.compile(
         r"github\.com/[\w.-]+/[\w.-]+/(?:pull|issues)/[0-9]+\b", re.I
@@ -471,11 +479,12 @@ def validate_skill_dir(skill_dir: Path) -> list[str]:
                 errors.append(f"{rel}:1: UTF-8 BOM is not allowed")
             errors.extend(check_markdown_hygiene(rel, lines, start_line_no=1))
 
+        gmail_taint_exempt_lines = 0
         # Run forbidden dangling patterns on all files (exempting only the verified upstream URL in NOTICE.md)
         for line_no, line in enumerate(lines, start=1):
             check_line = line.replace(NOTICE_ALLOWED_DESLOP_URL, "") if rel == "references/NOTICE.md" else line
             portable_line = line
-            if rel == "references/workflows/update.md" and "Canonical upstream" in line:
+            if rel == "references/workflows/update.md" and "Canonical source" in line:
                 portable_line = line.replace(f"`{PROJECT_SOURCE}`", "", 1)
             if rel == "references/NOTICE.md" and line_no == len(lines) and re.fullmatch(
                 r"Installed baseline: owner `[A-Za-z0-9_.-]+` repo `[A-Za-z0-9_.-]+` commit `[0-9a-f]{40}`", line
@@ -487,6 +496,17 @@ def validate_skill_dir(skill_dir: Path) -> list[str]:
             for label, pattern in FORBIDDEN_DANGLING_PATTERNS:
                 if pattern.search(check_line):
                     errors.append(f"{rel}:{line_no}: forbidden {label} reference")
+            if GMAIL_RE.search(line):
+                if (
+                    rel == "references/gemini-tools.md"
+                    and GEMINI_TOOLS_GMAIL_TAINT_MARKER in line
+                    and gmail_taint_exempt_lines == 0
+                ):
+                    gmail_taint_exempt_lines += 1
+                else:
+                    errors.append(
+                        f"{rel}:{line_no}: forbidden Gmail reference (only the passive taint note in references/gemini-tools.md is allowed)"
+                    )
 
         # Track which lines are unfenced body lines (for BFS reachability edges)
         if rel == "SKILL.md":

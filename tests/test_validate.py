@@ -441,13 +441,13 @@ class ValidateSkillTests(unittest.TestCase):
         readme_zh = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("简体中文 | [English](README.en.md)", readme_zh)
         self.assertIn("## 一键安装", readme_zh)
-        self.assertIn("https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md", readme_zh)
+        self.assertIn("https://raw.githubusercontent.com/code4focus/gemini-pstack/main/INSTALL.md", readme_zh)
         self.assertIn("README.en.md", readme_zh)
 
         readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
         self.assertIn("[简体中文](README.md) | English", readme_en)
         self.assertIn("## Quick Install", readme_en)
-        self.assertIn("https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md", readme_en)
+        self.assertIn("https://raw.githubusercontent.com/code4focus/gemini-pstack/main/INSTALL.md", readme_en)
         self.assertIn("README.en.md", readme_en)
 
         install_txt = (REPO_ROOT / "INSTALL.md").read_text(encoding="utf-8")
@@ -457,9 +457,30 @@ class ValidateSkillTests(unittest.TestCase):
             "skills:update_skill",
             "diff3",
             "Repository connector",
-            "from:notifications@github.com",
+            "4-row self-check status table",
+            "fork `parent` or `source` metadata",
         ):
             self.assertIn(required_anchor, install_txt, required_anchor)
+
+        update_txt = (SKILL_DIR / "references" / "workflows" / "update.md").read_text(encoding="utf-8")
+        self.assertNotIn("<base_owner>/<base_repo>@", update_txt)
+        self.assertIn("<owner>/<repo>@<recorded_base_sha>", update_txt)
+        self.assertIn("fork `parent` or `source` metadata", update_txt)
+
+        for doc_name, doc_txt in (
+            ("README.md", readme_zh),
+            ("README.en.md", readme_en),
+            ("INSTALL.md", install_txt),
+        ):
+            lower_doc = doc_txt.lower()
+            for banned in (
+                "gmail",
+                "create_email_based",
+                "update_email_based",
+                "email_query_filter",
+                "notifications@github.com",
+            ):
+                self.assertNotIn(banned, lower_doc, (doc_name, banned))
 
 
     def test_localmcp_recommended_peer_connector(self) -> None:
@@ -595,16 +616,79 @@ class ValidateSkillTests(unittest.TestCase):
             ("opening-a-pr.md", open_pr),
             ("autonomous-run.md", auto_run),
         ):
-            self.assertIn("CONDITION_NOT_MET", txt, doc_name)
-            self.assertIn("<ADDITIONAL_METADATA>", txt, doc_name) if doc_name != "opening-a-pr.md" else None
             self.assertIn("schedules:create_time_based", txt, doc_name)
+            self.assertIn("send_message", txt, doc_name)
+            if doc_name != "opening-a-pr.md":
+                self.assertIn("<ADDITIONAL_METADATA>", txt, doc_name)
 
         self.assertIn('pull_request_read(method="get_check_runs")', open_pr)
         self.assertIn("Auto-Merge: enabled", open_pr)
-        self.assertIn("own GitHub account", open_pr)
         self.assertIn("schedules:create_time_based", babysit)
         self.assertIn("Auto-Merge: enabled", babysit)
         self.assertIn("schedules:create_one_off", babysit)
+
+    def test_gmail_and_email_schedule_backflow_rejected(self) -> None:
+        # Packaged skill keeps only the single passive taint note in references/gemini-tools.md.
+        gmail_hits: list[tuple[str, int, str]] = []
+        for md_path in sorted(SKILL_DIR.rglob("*.md")):
+            rel = md_path.relative_to(SKILL_DIR).as_posix()
+            for idx, line in enumerate(md_path.read_text(encoding="utf-8").splitlines(), start=1):
+                if "gmail" in line.lower():
+                    gmail_hits.append((rel, idx, line))
+        self.assertEqual(len(gmail_hits), 1, gmail_hits)
+        self.assertEqual(gmail_hits[0][0], "references/gemini-tools.md")
+        self.assertIn("Gmail-to-network taint", gmail_hits[0][2])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pstack"
+            shutil.copytree(SKILL_DIR, root)
+
+            init_md = root / "references/workflows/init.md"
+            init_md.write_text(
+                init_md.read_text(encoding="utf-8") + "\nCheck `gmail:search_threads`.\n",
+                encoding="utf-8",
+            )
+            open_pr = root / "references/playbooks/opening-a-pr.md"
+            open_pr.write_text(
+                open_pr.read_text(encoding="utf-8")
+                + "\nUse `schedules:create_email_based`, `email_query_filter`, and `from:notifications@github.com`.\n",
+                encoding="utf-8",
+            )
+            auto_run = root / "references/playbooks/autonomous-run.md"
+            auto_run.write_text(
+                auto_run.read_text(encoding="utf-8") + "\nOptional Gmail email-based wakeups.\n",
+                encoding="utf-8",
+            )
+            gt_md = root / "references/gemini-tools.md"
+            gt_md.write_text(
+                gt_md.read_text(encoding="utf-8")
+                + "\n- **Gmail-to-network taint**: duplicate passive line mentioning Gmail.\n",
+                encoding="utf-8",
+            )
+
+            errs = validate_skill_dir(root)
+            self.assertTrue(any("init.md" in e and "gmail tool" in e for e in errs), errs)
+            self.assertTrue(any("opening-a-pr.md" in e and "email-based schedule" in e for e in errs), errs)
+            self.assertTrue(
+                any("opening-a-pr.md" in e and "GitHub notification email filter" in e for e in errs), errs
+            )
+            self.assertTrue(any("autonomous-run.md" in e and "forbidden Gmail reference" in e for e in errs), errs)
+            self.assertTrue(any("autonomous-run.md" in e and "email-based schedule" in e for e in errs), errs)
+            self.assertTrue(any("gemini-tools.md" in e and "forbidden Gmail reference" in e for e in errs), errs)
+
+        # Even the single allowed passive taint line must still reject gmail:* tool calls.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pstack"
+            shutil.copytree(SKILL_DIR, root)
+            gt_md = root / "references/gemini-tools.md"
+            gt_txt = gt_md.read_text(encoding="utf-8").replace(
+                "Reading Gmail messages",
+                "Calling `gmail:search_threads` on Gmail messages",
+                1,
+            )
+            gt_md.write_text(gt_txt, encoding="utf-8")
+            errs = validate_skill_dir(root)
+            self.assertTrue(any("gemini-tools.md" in e and "gmail tool" in e for e in errs), errs)
 
     def test_review_loop_clean_room_subagents_and_relay_contract(self) -> None:
         review_loop = review_protocol()

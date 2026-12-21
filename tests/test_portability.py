@@ -31,12 +31,12 @@ class PortabilityTests(unittest.TestCase):
             root = Path(tmp) / "pstack"
             shutil.copytree(SKILL, root)
             with (root / "references/NOTICE.md").open("a", encoding="utf-8") as f:
-                f.write("\nInstalled baseline: owner `klarkxy` repo `gemini-pstack` commit `" + "a" * 40 + "`\n")
+                f.write("\nInstalled baseline: owner `code4focus` repo `gemini-pstack` commit `" + "a" * 40 + "`\n")
             self.assertEqual(validate_skill_dir(root), [])
             source = root / "references/workflows/update.md"
-            self.assertIn("klarkxy/gemini-pstack", source.read_text(encoding="utf-8"))
+            self.assertIn("code4focus/gemini-pstack", source.read_text(encoding="utf-8"))
             with source.open("a", encoding="utf-8") as f:
-                f.write("\nPersonal repository: klarkxy/example\n")
+                f.write("\nPersonal repository: code4focus/example\n")
             self.assertTrue(any("maintainer account" in e for e in validate_skill_dir(root)))
 
     def test_reviewer_configuration(self):

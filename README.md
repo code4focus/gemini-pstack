@@ -6,13 +6,13 @@
 
 ## 一键安装（复制一句话发给你的 Gemini App）
 
-在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 39 文件版 `pstack` 技能的解包校验与保存，执行 5 项环境自检，并在缺少推荐或可选集成时一步步教你如何补齐：
+在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 39 文件版 `pstack` 技能的解包校验与保存，执行 4 项环境自检，并在缺少推荐集成时一步步教你如何补齐：
 
 ```text
-请读取 https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md 并按步骤帮我安装或更新 pstack 技能，完成后运行环境自检，如果有未配置或缺失的项请一步步教我怎么补齐。
+请读取 https://raw.githubusercontent.com/code4focus/gemini-pstack/main/INSTALL.md 并按步骤帮我安装或更新 pstack 技能，完成后运行环境自检，如果有未配置或缺失的项请一步步教我怎么补齐。
 ```
 
-### 前置条件与可选集成
+### 前置条件与推荐集成
 
 `pstack` 安装后即可开箱使用；连接代码托管平台或 [LocalMCP](https://github.com/ssesweb/local-mcp) 本机工作区后，可按权限读写远端仓库、在本机直接检索施工与验证，以及后台跟进 PR：
 
@@ -21,7 +21,6 @@
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
 | **代码托管连接器** | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
 | **[LocalMCP](https://github.com/ssesweb/local-mcp)** | **推荐** | 直连本机或开发机工作区，支持极速文件检索、源码读写与补丁施工、代码诊断、本机测试/构建/Git（L1）、端口与桌面预览及本机多智能体协同编排 |
-| **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
 ## 日常用法（免背命令，自动按意图路由）
 
@@ -40,7 +39,7 @@
 | 场景 | 常用口令 | 为什么值得记 |
 | :--- | :--- | :--- |
 | **接入与初始化** | `@pstack init [<owner>/<repo>]` | 新仓库首次接入（对齐 `AGENTS.md` 与记忆卡）或 `0 -> 1` 脚手架初始化 |
-| **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检仓库连接器、LocalMCP 与适用的邮件通知 |
+| **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检仓库连接器与 LocalMCP |
 | **常驻自动审查** | `@pstack review-loop` | 引导配置（PR/Issue/仓库/作者范围）并启动、查看或停止统一常驻审查引擎（双向唤醒 + 紧凑表格汇报） |
 | **批量推队列** | `@pstack queue` | 对明确分配且互不依赖的工作，默认同时推进最多 3 项。等待 CI 或审查时继续其他任务，转正式和合入分别需要授权。 |
 | **单次深度挑刺** | `@pstack review` | 对指定 PR、Issue、分支或设计方案做一次维护者方向评估与 3 视角对抗式挑刺 |

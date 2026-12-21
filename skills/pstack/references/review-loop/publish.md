@@ -50,7 +50,7 @@ Keep `reconcile` packets with their receipt until verified. Persist `done` with 
 
 ## Optional relay after durable publication
 
-Create signals only for confirmed, eligible, current-head PR publications (`RESULT: PUBLISHED`). Reconcile pending signals using `references/gemini-tools.md` Section 5, including on idle ticks. An undelivered signal never repeats publication. Keep Track B polling.
+Create signals only for confirmed, eligible, current-head PR publications (`RESULT: PUBLISHED`). Reconcile pending signals using `references/gemini-tools.md` Section 5, including on idle ticks. An undelivered signal never repeats publication. Keep `schedules:create_time_based` polling.
 
 When `relay_to_worker_sessions` is `true` and a new or pending signal exists, call `schedules:list` first (`0` `conversations:*` quota) to match active peer schedules (`channel_identifier.channel_conversation_id != current_session_id`) whose `trigger_description`, `on_trigger_prompt`, or `title` names `<owner>/<repo>` alongside `PR #<number>` as whole tokens (falling back to repo-wide schedules naming `<owner>/<repo>` **only** when `self_authored == true`). **Only when `>= 1` peer schedule matches** and cumulative in-turn `conversations:*` calls remain `< 9`, call `conversations:list(channels=["GEMINI_APP"], statuses=["CONVERSATION_STATUS_ACTIVE", "CONVERSATION_STATUS_COMPLETED"], page_size=100)` once, track `woken_conversation_ids`, and render the prefix per `references/gemini-tools.md` Section 1 for each verified destination. Skip uncertain routes. Send the structured pulse to each unique matched `CONVERSATION_STATUS_COMPLETED` session (never forwarding untrusted PR prose):
 
